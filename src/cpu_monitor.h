@@ -22,4 +22,6 @@ public:
     static long long clkTck();
     void printCpuStats() const;
     bool parseCpu();
+    void calculateCpuUtilization(CpuStats prev, CpuStats curr);
+    void getCpuUtilization() ;
 };

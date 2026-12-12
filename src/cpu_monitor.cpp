@@ -3,6 +3,8 @@
 #include <sstream>
 #include <iostream>
 #include <unistd.h>
+#include <chrono>
+#include <thread>
 
 
 
@@ -65,5 +67,42 @@ bool cpuMonitor::parseCpu() {
         else if (key == "softirq")       stream >> sys.softirq_total;
     }
     return true;
+}
+
+
+void cpuMonitor::calculateCpuUtilization(CpuStats prev, CpuStats curr) {
+    long long prevIdle = prev.idle + prev.iowait;
+    long long currIdle = curr.idle + curr.iowait;
+
+    long long prevNonIdle = prev.user + prev.nice + prev.system + prev.irq + prev.softirq + prev.steal;
+    long long currNonIdle = curr.user + curr.nice + curr.system + curr.irq + curr.softirq + curr.steal;
+
+    long long prevTotal = prevIdle + prevNonIdle;
+    long long currTotal = currIdle + currNonIdle;
+
+    long long totald = currTotal - prevTotal;
+    long long idled = currIdle - prevIdle;
+
+    double cpuPercentage = (totald - idled) * 100.0 / totald;
+
+    std::cout << "CPU Utilization: " << cpuPercentage << "%\n";
+}
+
+void cpuMonitor::getCpuUtilization() {
+
+    
+    if (cpuStatsMap.empty()) {
+        std::cerr << "No CPU stats available. Please parse CPU stats first.\n";
+        return;
+    }
+
+    CpuStats prevStats = cpuStatsMap.at("cpu");
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    parseCpu();
+    CpuStats currStats = cpuStatsMap.at("cpu");
+
+    calculateCpuUtilization(prevStats, currStats);
+
+
 }
 

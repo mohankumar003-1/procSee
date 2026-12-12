@@ -9,4 +9,7 @@ int main() {
 
     MemoryMonitor mem;
     mem.displayMemInfo();
+
+
+    m.getCpuUtilization();
 }
